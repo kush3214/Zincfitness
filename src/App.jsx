@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import {
   Search, X, Plus, Minus, Trash2, ArrowUp, ArrowDown, Save,
-  Dumbbell, ChevronDown, Check, Flame, Layers, Clock, ClipboardList
+  Dumbbell, ChevronDown, Check, Flame, Layers, Clock, ClipboardList, Lock
 } from "lucide-react";
 
 /* ---------------------------------------------------------------
@@ -1902,9 +1902,6 @@ function ExerciseCard({ ex, onOpen, onAdd, inWorkout }) {
             {ex.name}
           </h3>
         </div>
-        <div className="shrink-0" style={{ opacity: 0.9 }}>
-          <MotionDiagram ex={ex} size={34} showLabel={false} />
-        </div>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
@@ -1960,13 +1957,12 @@ function ExerciseDetail({ ex, onClose, onAdd, inWorkout }) {
         </div>
         <h2 className="text-[22px] font-bold mb-3" style={{ color: "#16281B" }}>{ex.name}</h2>
 
-        <div className="flex flex-col sm:flex-row items-center gap-3 mb-4 text-center sm:text-left">
-          <MotionDiagram ex={ex} size={96} />
+        <div className="flex items-center gap-3 mb-4">
           <a
             href={`https://www.youtube.com/results?search_query=${encodeURIComponent(ex.name + " proper form tutorial")}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 text-[12px] font-medium rounded-md px-4 py-3 sm:py-2"
+            className="inline-flex items-center gap-1.5 text-[12px] font-medium rounded-md px-4 py-2.5"
             style={{ background: "#E7F2E4", color: "#4F6B54", border: "1px solid #D3E8CE" }}
           >
             <Search size={13} /> Watch a real demo on YouTube
@@ -2257,7 +2253,7 @@ function ProgramCard({ program, onLoadDay }) {
 
 /* ---------------------------------- App ---------------------------------- */
 
-export default function ZincFitness() {
+function ZincFitnessApp() {
   const [tab, setTab] = useState("library");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
@@ -2625,4 +2621,101 @@ function FilterSelect({ value, onChange, options }) {
       <ChevronDown size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "#7C8F79" }} />
     </div>
   );
+}
+
+/* ---------------------------------- PIN lock screen ---------------------------------- */
+
+const APP_PIN = "5717";
+const PIN_STORAGE_KEY = "zinc-fitness-unlocked";
+
+function PinGate({ onUnlock }) {
+  const [pin, setPin] = useState("");
+  const [error, setError] = useState(false);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (pin === APP_PIN) {
+      localStorage.setItem(PIN_STORAGE_KEY, "true");
+      onUnlock();
+    } else {
+      setError(true);
+      setPin("");
+    }
+  }
+
+  return (
+    <div
+      className="min-h-screen w-full flex items-center justify-center px-4"
+      style={{ background: "#EFF7ED", fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif" }}
+    >
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+        @keyframes pinShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        .pin-shake { animation: pinShake 0.3s ease-in-out; }
+      `}</style>
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-sm rounded-2xl p-8 flex flex-col items-center gap-5"
+        style={{ background: "#FFFFFF", border: "1px solid #D3E8CE" }}
+      >
+        <div
+          className="w-12 h-12 rounded-md flex items-center justify-center"
+          style={{ background: "linear-gradient(155deg,#BFEFC8,#2F9E52)" }}
+        >
+          <Dumbbell size={22} style={{ color: "#FFFFFF" }} />
+        </div>
+
+        <div className="text-center">
+          <div style={{ fontFamily: "'Oswald', sans-serif" }} className="text-[20px] tracking-wide" >
+            <span style={{ color: "#16281B" }}>ZINC</span> <span style={{ color: "#2F9E52" }}>FITNESS</span>
+          </div>
+          <div className="text-[12px] mt-1" style={{ color: "#7C8F79" }}>Enter your PIN to continue</div>
+        </div>
+
+        <input
+          type="password"
+          inputMode="numeric"
+          maxLength={4}
+          autoFocus
+          value={pin}
+          onChange={(e) => { setPin(e.target.value.replace(/\D/g, "")); setError(false); }}
+          className={`w-full text-center text-[24px] tracking-[0.5em] rounded-lg py-3 outline-none ${error ? "pin-shake" : ""}`}
+          style={{
+            background: "#EFF7ED",
+            color: "#16281B",
+            border: `1px solid ${error ? "#C1432B" : "#D3E8CE"}`,
+          }}
+          placeholder="····"
+        />
+
+        {error && (
+          <div className="text-[12px] -mt-3" style={{ color: "#C1432B" }}>Incorrect PIN — try again</div>
+        )}
+
+        <button
+          type="submit"
+          className="w-full flex items-center justify-center gap-2 text-[13px] font-semibold rounded-md py-3"
+          style={{ background: "#2F9E52", color: "#FFFFFF" }}
+        >
+          <Lock size={14} /> Unlock
+        </button>
+      </form>
+    </div>
+  );
+}
+
+export default function App() {
+  const [unlocked, setUnlocked] = useState(() => {
+    try {
+      return localStorage.getItem(PIN_STORAGE_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  if (!unlocked) {
+    return <PinGate onUnlock={() => setUnlocked(true)} />;
+  }
+
+  return <ZincFitnessApp />;
 }
