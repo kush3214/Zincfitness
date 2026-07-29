@@ -1,3 +1,6 @@
-node_modules
-dist
-.DS_Store
+export default {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+};
