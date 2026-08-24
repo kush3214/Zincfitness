@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+    import React, { useState, useMemo } from "react";
 import {
   Search, X, Plus, Minus, Trash2, ArrowUp, ArrowDown, Save,
   Dumbbell, ChevronDown, Check, Flame, Layers, Clock, ClipboardList, Lock
@@ -2705,17 +2705,7 @@ function PinGate({ onUnlock }) {
 }
 
 export default function App() {
-  const [unlocked, setUnlocked] = useState(() => {
-    try {
-      return localStorage.getItem(PIN_STORAGE_KEY) === "true";
-    } catch {
-      return false;
-    }
-  });
-
-  if (!unlocked) {
-    return <PinGate onUnlock={() => setUnlocked(true)} />;
-  }
-
   return <ZincFitnessApp />;
 }
+
+    
